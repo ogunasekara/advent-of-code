@@ -110,27 +110,18 @@ class Microwave:
             state = button.execute(state)
         return state
 
-    def find_distinct_sequences(self):
-        unique_vals = set()
+    def find_distinct_in_n_steps(self, n):
+        distinct_vals = set()
+        distinct_vals.add(0)
 
-        button_sequence = []
-        unique_vals.add(self.run_sequence(button_sequence))
-
-        for i in range(len(self.buttons)):
-            button1 = self.buttons[i]
-            button_sequence = [button1]
-            unique_vals.add(self.run_sequence(button_sequence))
-            for j in range(len(self.buttons)):
-                button2 = self.buttons[j]
-                button_sequence = [button1, button2]
-                unique_vals.add(self.run_sequence(button_sequence))
-                for k in range(len(self.buttons)):
-                    button3 = self.buttons[k]
-                    button_sequence = [button1, button2, button3]
-                    unique_vals.add(self.run_sequence(button_sequence))
-
-        return sum(list(unique_vals))
-
+        for i in range(n):
+            new_distinct_vals = set()
+            for val in distinct_vals:
+                for button in self.buttons:
+                    new_distinct_vals.add(button.execute(val))
+            distinct_vals = new_distinct_vals
+        
+        return distinct_vals
 
 def read_button_patterns(filename):
     button_patterns = []
@@ -151,7 +142,7 @@ def main():
         buttons.append(button_builder.build_button())
 
     microwave = Microwave(buttons)
-    print(microwave.find_distinct_sequences())
+    print(sum(list(microwave.find_distinct_in_n_steps(3))))
 
 if __name__ == '__main__':
     main()
